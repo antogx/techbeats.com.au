@@ -7,10 +7,10 @@
 <title>Study Materials</title>
 <style>
   :root { --bg:#f6f7f9; --card:#fff; --text:#1c2430; --muted:#6b7684; --line:#e3e6eb;
-          --accent:#1a5fd0; --mark:#ffe58a; }
+          --accent:#1a5fd0; --mark:#fff59d; }
   @media (prefers-color-scheme: dark) {
     :root { --bg:#12161c; --card:#1a2029; --text:#e6eaf0; --muted:#8e99a8; --line:#2a323e;
-            --accent:#6ea8ff; --mark:#6b5a12; }
+            --accent:#6ea8ff; --mark:#fff59d; }
   }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text);
@@ -42,7 +42,7 @@
   .folder .name { font-weight:600; }
   .path { font-size:12.5px; color:var(--muted); overflow-wrap:anywhere; }
   .count { flex:none; font-size:12.5px; color:var(--muted); font-weight:400; }
-  mark { background:var(--mark); color:inherit; border-radius:2px; padding:0 1px; }
+  mark { background:var(--mark); color:#1c2430; border-radius:2px; padding:0 1px; }   /* light yellow */
   .empty { color:var(--muted); padding:24px 4px; }
   a.name { color:var(--text); text-decoration:none; display:block; font-weight:600; }
   a.name:hover { color:var(--accent); }
@@ -71,19 +71,32 @@
   .note { font-size:13.5px; color:var(--muted); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin-bottom:6px; }
   .note b { color:var(--text); font-weight:600; }
   h2 { font-size:14px; color:var(--muted); font-weight:600; margin:18px 2px 8px; }
+  .top { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+  #bmlink { font-size:14px; font-weight:600; color:var(--accent); text-decoration:none; white-space:nowrap; }
+  .acts { font-size:12.5px; margin-top:5px; color:var(--muted); }
+  .acts a { color:var(--accent); text-decoration:none; font-weight:600; }
+  .acts a:hover, .lnk:hover { text-decoration:underline; }
+  .lnk { background:none; border:0; padding:0; font:inherit; color:var(--accent); cursor:pointer; }
+  .muted { color:var(--muted); }
+  .star { color:#e0a800; }
+  .psg { position:relative; padding-right:44px; }
+  .bm { position:absolute; top:6px; right:6px; border:1px solid var(--line); background:var(--card); color:var(--muted);
+        border-radius:6px; font-size:16px; line-height:1; padding:4px 6px; cursor:pointer; opacity:.45; }
+  .psg:hover .bm, .psg.hit .bm, .bm.on, .bm:focus { opacity:1; }
+  .bm.on { color:#e0a800; border-color:#e0a800; }
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <h1><a href="#">Study Materials</a></h1>
+  <div class="top"><h1><a href="#">Study Materials</a></h1><a id="bmlink" href="#b" title="Your bookmarked sections">★ Bookmarks</a></div>
   <input id="q" type="search" placeholder="Search headings and inside files - type keywords separated by spaces" autocomplete="off" autofocus>
   <div class="meta" id="meta"></div>
 </div></header>
 <main><div class="wrap" id="view"></div></main>
 <script>
-// N[i] = [name, parentIndex (-1 = home), type (0 folder / 1 file), url, filesInside]
-const N = [["Ansible",-1,0,"https://drive.google.com/drive/folders/1CLjQcmZRskNrjG8JFSVy4CsgnxVSlwfa",19],["Linux",-1,0,"https://drive.google.com/drive/folders/0BymtnBWYXOlJX0JOUlJwNWR4U00?resourcekey=0-o5AnEhuqIybQr7Vt4h8rIQ",26],["Ansible Tower",0,0,"https://drive.google.com/drive/folders/1kYMv89WuK-sm4aeVwnIlLo0vLDynKGO7",4],["EDA",0,0,"https://drive.google.com/drive/folders/172j2o3tV03XMB65fs1TFa8kMiu8o0ytN",1],["Playbooks",0,0,"https://drive.google.com/drive/folders/1zJL1Hy7M7z4M0rSPTsiuSfaA9EZOf26u",2],["1-ansible modules",0,1,"https://docs.google.com/document/d/1_GFbUkIq9M5FQjdnmdI7-SpO3g4KjIWwJjV0Vb_JLts/edit?usp=drivesdk",0],["2-Ansible",0,1,"https://docs.google.com/document/d/1Gu9RnO0tYQjZcpwScHkL7XsH-6NTc6WI88dQCsRCNNQ/edit?usp=drivesdk",0],["3-Ansible Roles",0,1,"https://docs.google.com/document/d/1ZhRCdsnyplBRZQNZ3Vr7QOv2qUczLKBNKkmyegzmBUM/edit?usp=drivesdk",0],["4-Ansible for AWS",0,1,"https://docs.google.com/document/d/1vweA4Jq1XENEBkcT8dCyLHrALXjSRPwXgUukwlpMeTo/edit?usp=drivesdk",0],["Ansible with Docker ",0,1,"https://docs.google.com/document/d/1-4VKMDX57MuM3H8sE1PxH0YZ535JtYQJcLACdBmtgm4/edit?usp=drivesdk",0],["Errors and solutions",0,1,"https://docs.google.com/document/d/1QkY9fa-RiFbLEBQOu0lM3kyYY4tSPmGivJF3YkK_rNU/edit?usp=drivesdk",0],["EX407 Exam Notes",0,1,"https://docs.google.com/document/d/1AWVWNlHh-WLUcB2ldyQ2KRvDKrrZPExNYxyMANuuhDw/edit?usp=drivesdk",0],["FAQ",0,1,"https://docs.google.com/document/d/1zo3JPVMhClz0dV1LFkWuPlJQbep-iP8IR_lErSCQ6ZY/edit?usp=drivesdk",0],["git",0,1,"https://docs.google.com/document/d/1z1_4rcz7AMEUbzsnRvaZUyPu8vzoZoaNZqxIn0G29mY/edit?usp=drivesdk",0],["Learning from Roles",0,1,"https://docs.google.com/document/d/1k3wSgUoAXDZNd3qYpgoQZEkdzsP9atLrM8cLaFifLBk/edit?usp=drivesdk",0],["Notes & References",0,1,"https://docs.google.com/document/d/1ZHwKgtoEVg7A-ZpprX9ePwn4_L9rDDOE646GN9oXJms/edit?usp=drivesdk",0],["Regular Expressions",0,1,"https://docs.google.com/document/d/1TNKFXcQxPoWZiw6AyhmBy4S0CAXj-oZMReS4te6Ypm4/edit?usp=drivesdk",0],["LDAP configuration",1,0,"https://drive.google.com/drive/folders/1NjcgYtVGG2CTVnUMBI5NlGlJk74PyyL4",2],["Linux Certificates",1,0,"https://drive.google.com/drive/folders/0BymtnBWYXOlJY01tbk9KTndQYkk?resourcekey=0-5gSei8X7YLV8WtRE4jMAKQ",0],["Ubuntu",1,0,"https://drive.google.com/drive/folders/1vAdYlnNjOTXXYaJKVnbBhsGEulJhvhGt",8],["0-addition",1,1,"https://docs.google.com/document/d/1MLk3InhghuI9WI9iZlGKpqH9WzyAwv_1oooIaKaEONE/edit?usp=drivesdk",0],["1-HA with Pacemaker",1,1,"https://docs.google.com/document/d/1iAbKVubYsIQttYuT6NrPj6u4ILY8LmbrB-GrOp_Kk9o/edit?usp=drivesdk",0],["2-fs",1,1,"https://docs.google.com/document/d/1eJh59w1LiQJWS-gJQb77QUmFagwhzkOdMsjAFpeO1d8/edit?usp=drivesdk",0],["3-networking",1,1,"https://docs.google.com/document/d/13G47IMd9K7OqZ9xfV9rHw6CE6gH30IVkG7YCnJ8P07g/edit?usp=drivesdk",0],["4-kernel - hardening - chrony",1,1,"https://docs.google.com/document/d/1Ves7xHF4DMf7IG-jOtpdEggG49GHcluqloP5DLkKHi4/edit?usp=drivesdk",0],["5-systemd-grub2",1,1,"https://docs.google.com/document/d/1vBjkUOmUzI7SrFvJ9roBKzEKybatwSeZCFhI3lCFX5E/edit?usp=drivesdk",0],["6-monitoring - performance troubleshooting",1,1,"https://docs.google.com/document/d/1uf2CpOv9RhBG-Bx4FKDIcRMsgv_dtp7RvbhrUeLOzCc/edit?usp=drivesdk",0],["7-Network troubleshooting",1,1,"https://docs.google.com/document/d/1Y89Or1zi8H9o8D1LidF3e0nCfNV4aV-jcgYkJ2pRIlY/edit?usp=drivesdk",0],["8-installations - configurations",1,1,"https://docs.google.com/document/d/13Tgu5kjiU4qy4OiEPB34GBDeRDElwPQGY9dDnTd56uk/edit?usp=drivesdk",0],["9-DNS",1,1,"https://docs.google.com/document/d/19ji7VBOBNRlFO6WcG_K-5DmDR4Jz718aYTjZDcTIOJw/edit?usp=drivesdk",0],["10-user - yum",1,1,"https://docs.google.com/document/d/1PGacHmdOrcFWF6tuhTLZNBcyFrx5-uKbftDxSFeEoGI/edit?usp=drivesdk",0],["11-doubts",1,1,"https://docs.google.com/document/d/157OpnzhCDRmGoZvJPzFUvnCwqVXFf1lfs7QMGEnfvMQ/edit?usp=drivesdk",0],["12-selinux",1,1,"https://docs.google.com/document/d/1Nw3ryClwdFa-pk3LYm9TNepz3rLObthNcLo7RXYl68I/edit?usp=drivesdk",0],["Linux in nutshell",1,1,"https://docs.google.com/document/d/1rcaif7dphlEY_qe31LJLbeZNwy14bCvOCZB8jETGd6w/edit?usp=drivesdk",0],["Linux Revision history",1,1,"https://docs.google.com/document/d/10ddo3oEjhBjK-BCw5TwKshaFKq2A2up4RmbG-M71jwI/edit?usp=drivesdk",0],["STUDY LINUX-28092015.xlsx",1,1,"https://docs.google.com/spreadsheets/d/1M_8nre8DB-OXgHTOTfpei_elXc7dudTbfE2iAvrM_ZU/edit?usp=drivesdk",0],["AAP2 commands and api calls",2,1,"https://docs.google.com/document/d/1dzuAcLQA8KcKtReXwmcENclMJq-3bCwaiINYaU-X4TE/edit?usp=drivesdk",0],["Ansible Tower",2,1,"https://docs.google.com/document/d/11RgLs2ftHj-tTVoWE5vDpGwmrHj4gVM6wYqV_kNHkfw/edit?usp=drivesdk",0],["Ansible tower - issues faced",2,1,"https://docs.google.com/document/d/14SO9_Hzo5lDurKbQdJJulbNqyDFEa6KCzuL_AQbzHr4/edit?usp=drivesdk",0],["Ansible tower interview questions",2,1,"https://docs.google.com/document/d/1OlluLMs0nXM_Z8Rsc4-GtLqlUrkC2wa5b3Qu3qmF24o/edit?usp=drivesdk",0],["EDA notes",3,1,"https://docs.google.com/document/d/1kZe6VBOMYYKGJSQplLhk3GR-V_pgG4zOZXZ05Sj4dZo/edit?usp=drivesdk",0],["User Creation",4,0,"https://drive.google.com/drive/folders/1iec-pPOIvy9U28WbigkaPKwM12o1pRVq",2],["ldap.sh-v2.txt",17,1,"https://drive.google.com/file/d/1oh-DOrbzBWr2C8GAD79XpODjzWdYPtv6/view?usp=drivesdk",0],["ldap_SHA2_mig.sh.txt",17,1,"https://drive.google.com/file/d/15hXb8cf0fEcsUPpLN_EKd4hPgDD8CAGa/view?usp=drivesdk",0],["1-Ubuntu Basics",19,1,"https://docs.google.com/document/d/1IECUmxJ7UmuCLLwhJOJNJWbdcR86zO7P8MH9jKwXPco/edit?usp=drivesdk",0],["2-RHEL - Ubuntu commands ",19,1,"https://docs.google.com/document/d/10EXATLGzneKhMzMlda-yZB8AxokwYLyFLy637AILWcI/edit?usp=drivesdk",0],["3-Ubuntu Networking",19,1,"https://docs.google.com/document/d/1wO3Oxse20PCKCq2hqtXFbV8NFI0fTaNpX3a9SDzZuWI/edit?usp=drivesdk",0],["4-systemd",19,1,"https://docs.google.com/document/d/10M-5eS41ryaQRveEzS-pDcbouS95HUrtf71fQz9hNGA/edit?usp=drivesdk",0],["5-Package management",19,1,"https://docs.google.com/document/d/1haBLHtrie7GMEAZlbn9HKDlAhk-6VhBeeWCLWqbsdR0/edit?usp=drivesdk",0],["AppArmor",19,1,"https://docs.google.com/document/d/1iMlNMNGchVn7BhDkHMgD9jYRFas_oIhBo1QqgcYqlJ0/edit?usp=drivesdk",0],["Ubuntu Configs",19,1,"https://docs.google.com/document/d/1DTJzmJ91ZfeoOmO5-zCmXC_Q906Dd8Keivxnw1mzBp8/edit?usp=drivesdk",0],["Ubuntu doubts",19,1,"https://docs.google.com/document/d/19yZqE_qqguIXrEPfSwNUv4AuRP3dmORmqQye5VPB3LE/edit?usp=drivesdk",0],["user_creation.yml",41,1,"https://docs.google.com/document/d/1zItQ9aYw3ZwK2Qg6otUO98Ib4c5b0Kv3Vcc0E9BlGMY/edit?usp=drivesdk",0],["users.yml",41,1,"https://docs.google.com/document/d/1zb3PBB2Q4geTS4ePF_IBId6y6D1iDW3-TxYYRxPwv6A/edit?usp=drivesdk",0]];
-const META = {"folders":9,"files":45,"updated":"02 Dec 2026 19:01 AEDT","shards":["content-0-04ce1666ed.js"],"syn":[["linux","rhel","red hat","redhat","centos","rocky","almalinux","fedora"],["boot","bootup","startup","start up","start","power on","init","initialize","initialise","bring up"],["process","steps","step","procedure","sequence","workflow","stages","stage","flow","method","order"],["process","pid","daemon","task","job"],["start","begin","launch","run","execute","invoke","trigger"],["shutdown","shut down","power off","poweroff","halt"],["restart","reboot","reload","bounce"],["stop","kill","terminate","end","halt"],["error","failure","fail","failed","issue","problem","fault","exception","bug","broken"],["fix","resolve","repair","troubleshoot","troubleshooting","remediate","workaround","solution","debug"],["install","installation","setup","set up","deploy","deployment","provision"],["remove","delete","uninstall","erase","purge","cleanup","clean up"],["update","upgrade","patch","patching"],["configure","configuration","config","settings","setup","customize","tune"],["user","account","login","username"],["password","passwd","credential","credentials","secret","passphrase"],["permission","permissions","access","privilege","privileges","rights","acl","chmod","ownership"],["disk","storage","volume","filesystem","file system","partition","lvm","mount"],["space","capacity","usage","size","full"],["memory","ram","swap"],["cpu","processor","core","load"],["network","networking","interface","nic","ip","connectivity"],["firewall","iptables","firewalld","nftables","port"],["backup","restore","snapshot","recovery","recover"],["monitor","monitoring","alert","alerting","metrics","nagios","prometheus"],["log","logs","logging","journal","syslog","rsyslog","journalctl","audit"],["package","rpm","yum","dnf","apt","repository","repo"],["service","daemon","systemd","systemctl","unit"],["kernel","module","driver","grub","initramfs","initrd"],["script","scripting","shell","bash","automation","automate"],["playbook","role","task","play","ansible"],["inventory","hosts","host","server","node","machine"],["variable","variables","vars","fact","facts","parameter"],["container","docker","podman","image","kubernetes","pod"],["cluster","high availability","ha","failover","pacemaker"],["performance","slow","latency","tuning","optimize","optimise","bottleneck"],["schedule","scheduled","cron","crontab","timer","job"],["ssh","remote","login","openssh"],["certificate","cert","ssl","tls","https"],["dns","name resolution","hostname","nameserver"],["copy","transfer","sync","rsync","scp"],["check","verify","validate","test","confirm","inspect"],["create","add","make","build","generate"],["list","show","display","view","print"],["find","search","locate","grep","lookup"],["difference","compare","comparison","versus","vs"],["interview","question","questions","scenario","scenarios"],["command","commands","cmd","syntax","usage"],["migrate","migration","move","convert"],["database","db","mysql","postgres","postgresql","oracle","sql"],["cloud","aws","azure","gcp","ec2"],["virtual machine","vm","vmware","hypervisor","kvm","virtualization","virtualisation"],["selinux","security","hardening","policy","enforcing"],["satellite","subscription","content view","capsule"]],"w":{"exact":12,"stem":11,"similar":8,"partial":5,"phrase":25,"order":6,"near":20,"start":6,"name":3.5,"heading":2.5,"path":3,"folder":4,"shorter":0.05}};
+// N[i] = [name, parentIndex (-1 = home), type (0 folder / 1 file), url, filesInside, driveFileId]
+const N = [["Ansible",-1,0,"https://drive.google.com/drive/folders/1CLjQcmZRskNrjG8JFSVy4CsgnxVSlwfa",19,""],["Linux",-1,0,"https://drive.google.com/drive/folders/0BymtnBWYXOlJX0JOUlJwNWR4U00?resourcekey=0-o5AnEhuqIybQr7Vt4h8rIQ",26,""],["Ansible Tower",0,0,"https://drive.google.com/drive/folders/1kYMv89WuK-sm4aeVwnIlLo0vLDynKGO7",4,""],["EDA",0,0,"https://drive.google.com/drive/folders/172j2o3tV03XMB65fs1TFa8kMiu8o0ytN",1,""],["Playbooks",0,0,"https://drive.google.com/drive/folders/1zJL1Hy7M7z4M0rSPTsiuSfaA9EZOf26u",2,""],["1-ansible modules",0,1,"https://docs.google.com/document/d/1_GFbUkIq9M5FQjdnmdI7-SpO3g4KjIWwJjV0Vb_JLts/edit?usp=drivesdk",0,"1_GFbUkIq9M5FQjdnmdI7-SpO3g4KjIWwJjV0Vb_JLts"],["2-Ansible",0,1,"https://docs.google.com/document/d/1Gu9RnO0tYQjZcpwScHkL7XsH-6NTc6WI88dQCsRCNNQ/edit?usp=drivesdk",0,"1Gu9RnO0tYQjZcpwScHkL7XsH-6NTc6WI88dQCsRCNNQ"],["3-Ansible Roles",0,1,"https://docs.google.com/document/d/1ZhRCdsnyplBRZQNZ3Vr7QOv2qUczLKBNKkmyegzmBUM/edit?usp=drivesdk",0,"1ZhRCdsnyplBRZQNZ3Vr7QOv2qUczLKBNKkmyegzmBUM"],["4-Ansible for AWS",0,1,"https://docs.google.com/document/d/1vweA4Jq1XENEBkcT8dCyLHrALXjSRPwXgUukwlpMeTo/edit?usp=drivesdk",0,"1vweA4Jq1XENEBkcT8dCyLHrALXjSRPwXgUukwlpMeTo"],["Ansible with Docker ",0,1,"https://docs.google.com/document/d/1-4VKMDX57MuM3H8sE1PxH0YZ535JtYQJcLACdBmtgm4/edit?usp=drivesdk",0,"1-4VKMDX57MuM3H8sE1PxH0YZ535JtYQJcLACdBmtgm4"],["Errors and solutions",0,1,"https://docs.google.com/document/d/1QkY9fa-RiFbLEBQOu0lM3kyYY4tSPmGivJF3YkK_rNU/edit?usp=drivesdk",0,"1QkY9fa-RiFbLEBQOu0lM3kyYY4tSPmGivJF3YkK_rNU"],["EX407 Exam Notes",0,1,"https://docs.google.com/document/d/1AWVWNlHh-WLUcB2ldyQ2KRvDKrrZPExNYxyMANuuhDw/edit?usp=drivesdk",0,"1AWVWNlHh-WLUcB2ldyQ2KRvDKrrZPExNYxyMANuuhDw"],["FAQ",0,1,"https://docs.google.com/document/d/1zo3JPVMhClz0dV1LFkWuPlJQbep-iP8IR_lErSCQ6ZY/edit?usp=drivesdk",0,"1zo3JPVMhClz0dV1LFkWuPlJQbep-iP8IR_lErSCQ6ZY"],["git",0,1,"https://docs.google.com/document/d/1z1_4rcz7AMEUbzsnRvaZUyPu8vzoZoaNZqxIn0G29mY/edit?usp=drivesdk",0,"1z1_4rcz7AMEUbzsnRvaZUyPu8vzoZoaNZqxIn0G29mY"],["Learning from Roles",0,1,"https://docs.google.com/document/d/1k3wSgUoAXDZNd3qYpgoQZEkdzsP9atLrM8cLaFifLBk/edit?usp=drivesdk",0,"1k3wSgUoAXDZNd3qYpgoQZEkdzsP9atLrM8cLaFifLBk"],["Notes & References",0,1,"https://docs.google.com/document/d/1ZHwKgtoEVg7A-ZpprX9ePwn4_L9rDDOE646GN9oXJms/edit?usp=drivesdk",0,"1ZHwKgtoEVg7A-ZpprX9ePwn4_L9rDDOE646GN9oXJms"],["Regular Expressions",0,1,"https://docs.google.com/document/d/1TNKFXcQxPoWZiw6AyhmBy4S0CAXj-oZMReS4te6Ypm4/edit?usp=drivesdk",0,"1TNKFXcQxPoWZiw6AyhmBy4S0CAXj-oZMReS4te6Ypm4"],["LDAP configuration",1,0,"https://drive.google.com/drive/folders/1NjcgYtVGG2CTVnUMBI5NlGlJk74PyyL4",2,""],["Linux Certificates",1,0,"https://drive.google.com/drive/folders/0BymtnBWYXOlJY01tbk9KTndQYkk?resourcekey=0-5gSei8X7YLV8WtRE4jMAKQ",0,""],["Ubuntu",1,0,"https://drive.google.com/drive/folders/1vAdYlnNjOTXXYaJKVnbBhsGEulJhvhGt",8,""],["0-addition",1,1,"https://docs.google.com/document/d/1MLk3InhghuI9WI9iZlGKpqH9WzyAwv_1oooIaKaEONE/edit?usp=drivesdk",0,"1MLk3InhghuI9WI9iZlGKpqH9WzyAwv_1oooIaKaEONE"],["1-HA with Pacemaker",1,1,"https://docs.google.com/document/d/1iAbKVubYsIQttYuT6NrPj6u4ILY8LmbrB-GrOp_Kk9o/edit?usp=drivesdk",0,"1iAbKVubYsIQttYuT6NrPj6u4ILY8LmbrB-GrOp_Kk9o"],["2-fs",1,1,"https://docs.google.com/document/d/1eJh59w1LiQJWS-gJQb77QUmFagwhzkOdMsjAFpeO1d8/edit?usp=drivesdk",0,"1eJh59w1LiQJWS-gJQb77QUmFagwhzkOdMsjAFpeO1d8"],["3-networking",1,1,"https://docs.google.com/document/d/13G47IMd9K7OqZ9xfV9rHw6CE6gH30IVkG7YCnJ8P07g/edit?usp=drivesdk",0,"13G47IMd9K7OqZ9xfV9rHw6CE6gH30IVkG7YCnJ8P07g"],["4-kernel - hardening - chrony",1,1,"https://docs.google.com/document/d/1Ves7xHF4DMf7IG-jOtpdEggG49GHcluqloP5DLkKHi4/edit?usp=drivesdk",0,"1Ves7xHF4DMf7IG-jOtpdEggG49GHcluqloP5DLkKHi4"],["5-systemd-grub2",1,1,"https://docs.google.com/document/d/1vBjkUOmUzI7SrFvJ9roBKzEKybatwSeZCFhI3lCFX5E/edit?usp=drivesdk",0,"1vBjkUOmUzI7SrFvJ9roBKzEKybatwSeZCFhI3lCFX5E"],["6-monitoring - performance troubleshooting",1,1,"https://docs.google.com/document/d/1uf2CpOv9RhBG-Bx4FKDIcRMsgv_dtp7RvbhrUeLOzCc/edit?usp=drivesdk",0,"1uf2CpOv9RhBG-Bx4FKDIcRMsgv_dtp7RvbhrUeLOzCc"],["7-Network troubleshooting",1,1,"https://docs.google.com/document/d/1Y89Or1zi8H9o8D1LidF3e0nCfNV4aV-jcgYkJ2pRIlY/edit?usp=drivesdk",0,"1Y89Or1zi8H9o8D1LidF3e0nCfNV4aV-jcgYkJ2pRIlY"],["8-installations - configurations",1,1,"https://docs.google.com/document/d/13Tgu5kjiU4qy4OiEPB34GBDeRDElwPQGY9dDnTd56uk/edit?usp=drivesdk",0,"13Tgu5kjiU4qy4OiEPB34GBDeRDElwPQGY9dDnTd56uk"],["9-DNS",1,1,"https://docs.google.com/document/d/19ji7VBOBNRlFO6WcG_K-5DmDR4Jz718aYTjZDcTIOJw/edit?usp=drivesdk",0,"19ji7VBOBNRlFO6WcG_K-5DmDR4Jz718aYTjZDcTIOJw"],["10-user - yum",1,1,"https://docs.google.com/document/d/1PGacHmdOrcFWF6tuhTLZNBcyFrx5-uKbftDxSFeEoGI/edit?usp=drivesdk",0,"1PGacHmdOrcFWF6tuhTLZNBcyFrx5-uKbftDxSFeEoGI"],["11-doubts",1,1,"https://docs.google.com/document/d/157OpnzhCDRmGoZvJPzFUvnCwqVXFf1lfs7QMGEnfvMQ/edit?usp=drivesdk",0,"157OpnzhCDRmGoZvJPzFUvnCwqVXFf1lfs7QMGEnfvMQ"],["12-selinux",1,1,"https://docs.google.com/document/d/1Nw3ryClwdFa-pk3LYm9TNepz3rLObthNcLo7RXYl68I/edit?usp=drivesdk",0,"1Nw3ryClwdFa-pk3LYm9TNepz3rLObthNcLo7RXYl68I"],["Linux in nutshell",1,1,"https://docs.google.com/document/d/1rcaif7dphlEY_qe31LJLbeZNwy14bCvOCZB8jETGd6w/edit?usp=drivesdk",0,"1rcaif7dphlEY_qe31LJLbeZNwy14bCvOCZB8jETGd6w"],["Linux Revision history",1,1,"https://docs.google.com/document/d/10ddo3oEjhBjK-BCw5TwKshaFKq2A2up4RmbG-M71jwI/edit?usp=drivesdk",0,"10ddo3oEjhBjK-BCw5TwKshaFKq2A2up4RmbG-M71jwI"],["STUDY LINUX-28092015.xlsx",1,1,"https://docs.google.com/spreadsheets/d/1M_8nre8DB-OXgHTOTfpei_elXc7dudTbfE2iAvrM_ZU/edit?usp=drivesdk",0,"1M_8nre8DB-OXgHTOTfpei_elXc7dudTbfE2iAvrM_ZU"],["AAP2 commands and api calls",2,1,"https://docs.google.com/document/d/1dzuAcLQA8KcKtReXwmcENclMJq-3bCwaiINYaU-X4TE/edit?usp=drivesdk",0,"1dzuAcLQA8KcKtReXwmcENclMJq-3bCwaiINYaU-X4TE"],["Ansible Tower",2,1,"https://docs.google.com/document/d/11RgLs2ftHj-tTVoWE5vDpGwmrHj4gVM6wYqV_kNHkfw/edit?usp=drivesdk",0,"11RgLs2ftHj-tTVoWE5vDpGwmrHj4gVM6wYqV_kNHkfw"],["Ansible tower - issues faced",2,1,"https://docs.google.com/document/d/14SO9_Hzo5lDurKbQdJJulbNqyDFEa6KCzuL_AQbzHr4/edit?usp=drivesdk",0,"14SO9_Hzo5lDurKbQdJJulbNqyDFEa6KCzuL_AQbzHr4"],["Ansible tower interview questions",2,1,"https://docs.google.com/document/d/1OlluLMs0nXM_Z8Rsc4-GtLqlUrkC2wa5b3Qu3qmF24o/edit?usp=drivesdk",0,"1OlluLMs0nXM_Z8Rsc4-GtLqlUrkC2wa5b3Qu3qmF24o"],["EDA notes",3,1,"https://docs.google.com/document/d/1kZe6VBOMYYKGJSQplLhk3GR-V_pgG4zOZXZ05Sj4dZo/edit?usp=drivesdk",0,"1kZe6VBOMYYKGJSQplLhk3GR-V_pgG4zOZXZ05Sj4dZo"],["User Creation",4,0,"https://drive.google.com/drive/folders/1iec-pPOIvy9U28WbigkaPKwM12o1pRVq",2,""],["ldap.sh-v2.txt",17,1,"https://drive.google.com/file/d/1oh-DOrbzBWr2C8GAD79XpODjzWdYPtv6/view?usp=drivesdk",0,"1oh-DOrbzBWr2C8GAD79XpODjzWdYPtv6"],["ldap_SHA2_mig.sh.txt",17,1,"https://drive.google.com/file/d/15hXb8cf0fEcsUPpLN_EKd4hPgDD8CAGa/view?usp=drivesdk",0,"15hXb8cf0fEcsUPpLN_EKd4hPgDD8CAGa"],["1-Ubuntu Basics",19,1,"https://docs.google.com/document/d/1IECUmxJ7UmuCLLwhJOJNJWbdcR86zO7P8MH9jKwXPco/edit?usp=drivesdk",0,"1IECUmxJ7UmuCLLwhJOJNJWbdcR86zO7P8MH9jKwXPco"],["2-RHEL - Ubuntu commands ",19,1,"https://docs.google.com/document/d/10EXATLGzneKhMzMlda-yZB8AxokwYLyFLy637AILWcI/edit?usp=drivesdk",0,"10EXATLGzneKhMzMlda-yZB8AxokwYLyFLy637AILWcI"],["3-Ubuntu Networking",19,1,"https://docs.google.com/document/d/1wO3Oxse20PCKCq2hqtXFbV8NFI0fTaNpX3a9SDzZuWI/edit?usp=drivesdk",0,"1wO3Oxse20PCKCq2hqtXFbV8NFI0fTaNpX3a9SDzZuWI"],["4-systemd",19,1,"https://docs.google.com/document/d/10M-5eS41ryaQRveEzS-pDcbouS95HUrtf71fQz9hNGA/edit?usp=drivesdk",0,"10M-5eS41ryaQRveEzS-pDcbouS95HUrtf71fQz9hNGA"],["5-Package management",19,1,"https://docs.google.com/document/d/1haBLHtrie7GMEAZlbn9HKDlAhk-6VhBeeWCLWqbsdR0/edit?usp=drivesdk",0,"1haBLHtrie7GMEAZlbn9HKDlAhk-6VhBeeWCLWqbsdR0"],["AppArmor",19,1,"https://docs.google.com/document/d/1iMlNMNGchVn7BhDkHMgD9jYRFas_oIhBo1QqgcYqlJ0/edit?usp=drivesdk",0,"1iMlNMNGchVn7BhDkHMgD9jYRFas_oIhBo1QqgcYqlJ0"],["Ubuntu Configs",19,1,"https://docs.google.com/document/d/1DTJzmJ91ZfeoOmO5-zCmXC_Q906Dd8Keivxnw1mzBp8/edit?usp=drivesdk",0,"1DTJzmJ91ZfeoOmO5-zCmXC_Q906Dd8Keivxnw1mzBp8"],["Ubuntu doubts",19,1,"https://docs.google.com/document/d/19yZqE_qqguIXrEPfSwNUv4AuRP3dmORmqQye5VPB3LE/edit?usp=drivesdk",0,"19yZqE_qqguIXrEPfSwNUv4AuRP3dmORmqQye5VPB3LE"],["user_creation.yml",41,1,"https://docs.google.com/document/d/1zItQ9aYw3ZwK2Qg6otUO98Ib4c5b0Kv3Vcc0E9BlGMY/edit?usp=drivesdk",0,"1zItQ9aYw3ZwK2Qg6otUO98Ib4c5b0Kv3Vcc0E9BlGMY"],["users.yml",41,1,"https://docs.google.com/document/d/1zb3PBB2Q4geTS4ePF_IBId6y6D1iDW3-TxYYRxPwv6A/edit?usp=drivesdk",0,"1zb3PBB2Q4geTS4ePF_IBId6y6D1iDW3-TxYYRxPwv6A"]];
+const META = {"folders":9,"files":45,"updated":"02 Dec 2026 19:25 AEDT","shards":["content-0-04ce1666ed.js"],"syn":[["linux","rhel","red hat","redhat","centos","rocky","almalinux","fedora"],["boot","bootup","startup","start up","start","power on","init","initialize","initialise","bring up"],["process","steps","step","procedure","sequence","workflow","stages","stage","flow","method","order"],["process","pid","daemon","task","job"],["start","begin","launch","run","execute","invoke","trigger"],["shutdown","shut down","power off","poweroff","halt"],["restart","reboot","reload","bounce"],["stop","kill","terminate","end","halt"],["error","failure","fail","failed","issue","problem","fault","exception","bug","broken"],["fix","resolve","repair","troubleshoot","troubleshooting","remediate","workaround","solution","debug"],["install","installation","setup","set up","deploy","deployment","provision"],["remove","delete","uninstall","erase","purge","cleanup","clean up"],["update","upgrade","patch","patching"],["configure","configuration","config","settings","setup","customize","tune"],["user","account","login","username"],["password","passwd","credential","credentials","secret","passphrase"],["permission","permissions","access","privilege","privileges","rights","acl","chmod","ownership"],["disk","storage","volume","filesystem","file system","partition","lvm","mount"],["space","capacity","usage","size","full"],["memory","ram","swap"],["cpu","processor","core","load"],["network","networking","interface","nic","ip","connectivity"],["firewall","iptables","firewalld","nftables","port"],["backup","restore","snapshot","recovery","recover"],["monitor","monitoring","alert","alerting","metrics","nagios","prometheus"],["log","logs","logging","journal","syslog","rsyslog","journalctl","audit"],["package","rpm","yum","dnf","apt","repository","repo"],["service","daemon","systemd","systemctl","unit"],["kernel","module","driver","grub","initramfs","initrd"],["script","scripting","shell","bash","automation","automate"],["playbook","role","task","play","ansible"],["inventory","hosts","host","server","node","machine"],["variable","variables","vars","fact","facts","parameter"],["container","docker","podman","image","kubernetes","pod"],["cluster","high availability","ha","failover","pacemaker"],["performance","slow","latency","tuning","optimize","optimise","bottleneck"],["schedule","scheduled","cron","crontab","timer","job"],["ssh","remote","login","openssh"],["certificate","cert","ssl","tls","https"],["dns","name resolution","hostname","nameserver"],["copy","transfer","sync","rsync","scp"],["check","verify","validate","test","confirm","inspect"],["create","add","make","build","generate"],["list","show","display","view","print"],["find","search","locate","grep","lookup"],["difference","compare","comparison","versus","vs"],["interview","question","questions","scenario","scenarios"],["command","commands","cmd","syntax","usage"],["migrate","migration","move","convert"],["database","db","mysql","postgres","postgresql","oracle","sql"],["cloud","aws","azure","gcp","ec2"],["virtual machine","vm","vmware","hypervisor","kvm","virtualization","virtualisation"],["selinux","security","hardening","policy","enforcing"],["satellite","subscription","content view","capsule"]],"w":{"exact":12,"stem":11,"similar":8,"partial":5,"phrase":25,"order":6,"near":20,"start":6,"name":3.5,"heading":2.5,"path":3,"folder":4,"shorter":0.05}};
 
 const kids = new Map(), depth = [], lname = [], lpath = [];
 N.forEach((n, i) => {
@@ -280,6 +293,7 @@ function contentSearch(query, limit) {
 const $view = document.getElementById('view'), $q = document.getElementById('q');
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+// Search words are marked in light yellow; words of 3 letters or less only at a word start.
 function highlight(text, words) {
   const low = text.toLowerCase(), marks = new Array(text.length).fill(false);
   for (const w of words) {
@@ -300,18 +314,30 @@ function highlight(text, words) {
 }
 
 function ancestors(i) { const a = []; for (let p = N[i][1]; p >= 0; p = N[p][1]) a.unshift(p); return a; }
-const href = i => N[i][2] === 0 ? '#f' + i : esc(N[i][3]);
-const target = i => N[i][2] === 0 ? '' : ' target="_blank" rel="noopener"';
 const count = i => N[i][2] === 0 ? '<span class="count">' + N[i][4] + ' file' + (N[i][4] === 1 ? '' : 's') + '</span>' : '';
+const curQ = () => $q.value.trim();
+const contentPending = () => META.shards.length && shardsLoaded < META.shards.length && !shardsFailed;
+const hasText = i => CI.has(i) || contentPending();
+// Web version (in-portal reader) of passage k, carrying the search words so they stay highlighted.
+const readerHref = (i, k, q) => '#r' + i + ',' + k + (q ? '/' + encodeURIComponent(q) : '');
+const driveLink = (i, label) => '<a href="' + esc(N[i][3]) + '" target="_blank" rel="noopener">' + (label || 'Open in Drive') + '</a>';
+function fileActs(i, k) {
+  return '<div class="acts">' + (hasText(i) ? '<a href="' + readerHref(i, k, curQ()) + '">Read here</a> &nbsp;·&nbsp; ' : '')
+    + driveLink(i) + '</div>';
+}
 
 function row(i, words, showPath, cls) {
   const name = words ? highlight(N[i][0], words) : esc(N[i][0]);
-  const path = showPath ? ancestors(i).map(a => N[a][0]).join(' › ') : '';
-  return '<a class="row ' + (N[i][2] === 0 ? 'folder ' : '') + (cls || '') + '" href="' + href(i) + '"' + target(i) + '>'
-    + '<span class="ico">' + (N[i][2] === 0 ? '📁' : '📄') + '</span>'
-    + '<span class="body"><div class="name">' + name + '</div>'
-    + (path ? '<div class="path">' + (words ? highlight(path, words) : esc(path)) + '</div>' : '')
-    + '</span>' + count(i) + '</a>';
+  const pathText = showPath ? ancestors(i).map(a => N[a][0]).join(' › ') : '';
+  const path = pathText ? '<div class="path">' + (words ? highlight(pathText, words) : esc(pathText)) + '</div>' : '';
+  if (N[i][2] === 0) {
+    return '<a class="row folder ' + (cls || '') + '" href="#f' + i + '"><span class="ico">📁</span>'
+      + '<span class="body"><div class="name">' + name + '</div>' + path + '</span>' + count(i) + '</a>';
+  }
+  const main = hasText(i) ? readerHref(i, 0, curQ()) : esc(N[i][3]);
+  return '<div class="row ' + (cls || '') + '"><span class="ico">📄</span><span class="body">'
+    + '<a class="name" href="' + main + '"' + (hasText(i) ? '' : ' target="_blank" rel="noopener"') + '>' + name + '</a>'
+    + path + fileActs(i, 0) + '</span></div>';
 }
 
 function showFolder(f) {
@@ -320,7 +346,7 @@ function showFolder(f) {
   if (f >= 0) {
     html += '<div class="crumbs"><a href="#">Home</a>'
       + ancestors(f).map(a => ' › <a href="#f' + a + '">' + esc(N[a][0]) + '</a>').join('')
-      + ' › <b>' + esc(N[f][0]) + '</b> &nbsp;·&nbsp; <a href="' + esc(N[f][3]) + '" target="_blank" rel="noopener">open in Drive</a></div>';
+      + ' › <b>' + esc(N[f][0]) + '</b> &nbsp;·&nbsp; ' + driveLink(f, 'open in Drive') + '</div>';
   }
   if (!items.length) { $view.innerHTML = html + '<div class="empty">This folder is empty.</div>'; return; }
   if (f < 0) {
@@ -334,8 +360,7 @@ function showFolder(f) {
   $view.innerHTML = html;
 }
 
-// Each result passage links to the in-portal reader (#r<file>,<passage>), which
-// shows the file's text scrolled to that exact passage with the keywords marked.
+// Each result passage links to the reader at that exact passage (#r<file>,<passage>/<query>).
 function snippet(i, k, chunk, words) {
   let at = -1;
   for (const w of words) {
@@ -345,18 +370,18 @@ function snippet(i, k, chunk, words) {
   }
   at = Math.max(at, 0);
   const from = Math.max(0, at - 90), to = Math.min(chunk[1].length, at + 200);
-  const text = chunk[1].slice(from, to).replace(/[\uE000-\uE0FF]/g, '').replace(/\s*\n\s*/g, ' · ');
-  return '<a class="snip" href="#r' + i + ',' + k + '">' + (chunk[0] ? '<b>' + esc(chunk[0]) + '</b> ' : '')
+  const text = chunk[1].slice(from, to).replace(/[-]/g, '').replace(/\s*\n\s*/g, ' · ');
+  return '<a class="snip" href="' + readerHref(i, k, curQ()) + '">' + (chunk[0] ? '<b>' + esc(chunk[0]) + '</b> ' : '')
     + (from > 0 ? '…' : '') + highlight(text, words) + (to < chunk[1].length ? '…' : '') + '</a>';
 }
 
 function contentRow(hit, words, cls) {
-  const i = hit.i;
+  const i = hit.i, k = hit.passages[0][1];
   return '<div class="row ' + (cls || '') + '"><span class="ico">📄</span><span class="body">'
-    + '<a class="name" href="#r' + i + ',' + hit.passages[0][1] + '">' + highlight(N[i][0], words) + '</a>'
-    + '<div class="path">' + highlight(ancestors(i).map(a => N[a][0]).join(' › '), words)
-    + ' &nbsp;·&nbsp; <a href="' + esc(N[i][3]) + '" target="_blank" rel="noopener">original in Drive</a></div>'
-    + hit.passages.map(x => snippet(i, x[1], hit.f[1][x[1]], words)).join('') + '</span></div>';
+    + '<a class="name" href="' + readerHref(i, k, curQ()) + '">' + highlight(N[i][0], words) + '</a>'
+    + '<div class="path">' + highlight(ancestors(i).map(a => N[a][0]).join(' › '), words) + '</div>'
+    + hit.passages.map(x => snippet(i, x[1], hit.f[1][x[1]], words)).join('')
+    + fileActs(i, k) + '</span></div>';
 }
 
 // A passage is lines joined by \n; a line may start with one marker character
@@ -378,26 +403,142 @@ function renderLines(text, words) {
   }).join('');
 }
 
-function showReader(i, k) {
+// ---- Bookmarks: kept in this browser's localStorage on this computer ----------
+// Each bookmark stores the Drive file id plus the start of the section's text,
+// so it still finds the right section after the portal is rebuilt.
+const BM_KEY = 'studyPortal.bookmarks.v1';
+const fileId = i => N[i][5] || N[i][3];
+const idIndex = new Map();
+N.forEach((n, i) => { if (n[2] === 1) idIndex.set(n[5] || n[3], i); });
+const plainText = t => t.replace(/[-]/g, '').replace(/\s+/g, ' ').trim();
+const fingerprint = c => plainText(c[1]).toLowerCase().slice(0, 100);
+let bmOK = true, bmMsg = '';
+function loadBM() {
+  try { const v = JSON.parse(localStorage.getItem(BM_KEY) || '[]'); return Array.isArray(v) ? v : []; }
+  catch (e) { return []; }
+}
+function saveBM(list) {
+  try { localStorage.setItem(BM_KEY, JSON.stringify(list)); bmOK = true; }
+  catch (e) { bmOK = false; }
+  updateBMLink();
+}
+function updateBMLink() {
+  const n = loadBM().length;
+  document.getElementById('bmlink').textContent = '★ Bookmarks' + (n ? ' (' + n + ')' : '');
+}
+const bmAt = (list, f, fp) => list.findIndex(b => b.f === f && b.fp === fp);
+function isBM(i, c) { return bmAt(loadBM(), fileId(i), fingerprint(c)) >= 0; }
+function toggleBM(i, k, q) {
+  const c = CI.get(i)[k], list = loadBM(), f = fileId(i), fp = fingerprint(c), at = bmAt(list, f, fp);
+  if (at >= 0) { list.splice(at, 1); saveBM(list); return false; }
+  const lines = c[1].split('\n');
+  const head = lines.find(l => { const m = l.charCodeAt(0); return m >= 0xE001 && m <= 0xE003; }) || lines[0];
+  list.push({ f, k, fp, name: N[i][0], path: ancestors(i).map(a => N[a][0]).join(' › '), url: N[i][3],
+              label: c[0], title: plainText(head).slice(0, 110), s: plainText(c[1]).slice(0, 220), q, at: Date.now() });
+  saveBM(list);
+  return bmOK;
+}
+// Find where a bookmarked section is now -> {i, k, loaded} or null (file gone).
+function resolveBM(b) {
+  const i = idIndex.get(b.f);
+  if (i === undefined) return null;
   const chunks = CI.get(i);
-  if (!N[i] || N[i][2] !== 1) { location.hash = ''; return; }
-  const head = '<div class="crumbs"><a href="#">Home</a>'
-    + ancestors(i).map(a => ' › <a href="#f' + a + '">' + esc(N[a][0]) + '</a>').join('')
-    + ' › <b>' + esc(N[i][0]) + '</b> &nbsp;·&nbsp; <a href="' + esc(N[i][3]) + '" target="_blank" rel="noopener">open original in Drive</a>'
-    + ($q.value.trim() ? ' &nbsp;·&nbsp; <a href="javascript:history.back()">← back to results</a>' : '') + '</div>';
-  if (!chunks) {
-    const loading = META.shards.length && shardsLoaded < META.shards.length && !shardsFailed;
-    $view.innerHTML = head + '<div class="empty">' + (loading ? 'Loading the text of this file…'
-      : 'No readable text is stored for this file - use "open original in Drive".') + '</div>';
+  if (!chunks) return { i, k: b.k, loaded: false };
+  let k = chunks.findIndex(c => fingerprint(c) === b.fp);
+  if (k < 0) k = chunks.findIndex(c => fingerprint(c).startsWith(b.fp.slice(0, 40)));
+  if (k < 0) k = Math.min(b.k, chunks.length - 1);
+  return { i, k, loaded: true };
+}
+function openBM(n) {
+  const b = loadBM()[n];
+  if (!b) { location.replace('#b'); return; }
+  const r = resolveBM(b), head = '<div class="crumbs"><a href="#">Home</a> › <a href="#b">Bookmarks</a></div>';
+  if (!r) {
+    $view.innerHTML = head + '<div class="empty">"' + esc(b.name) + '" is no longer in the portal. <a href="'
+      + esc(b.url) + '" target="_blank" rel="noopener">Open in Drive</a></div>';
     return;
   }
-  const typed = $q.value.toLowerCase().split(/\s+/).filter(w => w.length > 1);
-  const words = typed.length && lastMarks.length ? lastMarks.filter(w => w.length > 1) : typed;
+  if (!r.loaded && contentPending()) { $view.innerHTML = head + '<div class="empty">Loading the text of this file…</div>'; return; }
+  location.replace(readerHref(r.i, r.k, b.q));
+}
+function showBookmarks() {
+  const list = loadBM();
+  let html = '<div class="crumbs"><a href="#">Home</a> › <b>Bookmarks</b> (' + list.length + ')'
+    + ' &nbsp;·&nbsp; <button class="lnk" id="bm-export">Export</button>'
+    + ' &nbsp;·&nbsp; <label class="lnk">Import<input type="file" id="bm-import" accept=".json,application/json" hidden></label></div>';
+  if (bmMsg) { html += '<div class="note">' + esc(bmMsg) + '</div>'; bmMsg = ''; }
+  if (!bmOK) html += '<div class="note"><b>This browser is not letting the page save bookmarks</b> (private window or storage blocked).</div>';
+  html += '<div class="note">Bookmarks are saved only in this browser on this computer. Use Export to keep a copy or to move them to another device.</div>';
+  if (!list.length) {
+    html += '<div class="empty">No bookmarks yet. Open a section with "Read here" and click ☆ at its top right.</div>';
+  } else {
+    html += '<div class="list">' + list.map((b, n) => [b, n]).reverse().map(([b, n]) => {
+      const gone = !idIndex.has(b.f), words = b.q ? splitQuery(b.q, 2) : [];
+      return '<div class="row"><span class="ico star">★</span><span class="body">'
+        + '<a class="name" href="#m' + n + '">' + esc(b.title || b.name) + '</a>'
+        + '<div class="path">' + esc(b.name) + (b.label ? ' · ' + esc(b.label) : '') + (b.path ? ' · ' + esc(b.path) : '') + '</div>'
+        + '<a class="snip" href="#m' + n + '">' + (words.length ? highlight(b.s, words) : esc(b.s)) + '…</a>'
+        + '<div class="acts">' + (gone ? 'no longer in the portal &nbsp;·&nbsp; ' : '<a href="#m' + n + '">Read here</a> &nbsp;·&nbsp; ')
+        + '<a href="' + esc(b.url) + '" target="_blank" rel="noopener">Open in Drive</a>'
+        + ' &nbsp;·&nbsp; <button class="lnk" data-del="' + n + '">Remove</button>'
+        + (b.q ? ' &nbsp;·&nbsp; <span class="muted">searched: ' + esc(b.q) + '</span>' : '') + '</div></span></div>';
+    }).join('') + '</div>';
+  }
+  $view.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+function exportBM() {
+  const blob = new Blob([JSON.stringify(loadBM(), null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'study-bookmarks.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function importBM(file) {
+  file.text().then(text => {
+    let add = null;
+    try { add = JSON.parse(text); } catch (e) { /* handled below */ }
+    if (!Array.isArray(add)) { bmMsg = 'That file is not a bookmarks export.'; showBookmarks(); return; }
+    const list = loadBM();
+    let added = 0;
+    for (const b of add) if (b && b.f && b.fp && bmAt(list, b.f, b.fp) < 0) { list.push(b); added++; }
+    saveBM(list);
+    bmMsg = 'Imported ' + added + ' bookmark' + (added === 1 ? '' : 's') + (add.length > added ? ' (' + (add.length - added) + ' already here)' : '') + '.';
+    showBookmarks();
+  });
+}
+
+// ---- Reader (web version of a file) --------------------------------------------
+let readerQuery = '';
+function showReader(i, k, q) {
+  const chunks = CI.get(i);
+  if (!N[i] || N[i][2] !== 1) { location.hash = ''; return; }
+  readerQuery = (q || curQ()).trim();
+  const head = '<div class="crumbs"><a href="#">Home</a>'
+    + ancestors(i).map(a => ' › <a href="#f' + a + '">' + esc(N[a][0]) + '</a>').join('')
+    + ' › <b>' + esc(N[i][0]) + '</b> &nbsp;·&nbsp; ' + driveLink(i, '<b>Open in Drive</b>')
+    + (curQ() ? ' &nbsp;·&nbsp; <a href="javascript:history.back()">← back to results</a>' : '') + '</div>';
+  if (!chunks) {
+    $view.innerHTML = head + '<div class="empty">' + (contentPending() ? 'Loading the text of this file…'
+      : 'No readable text is stored for this file - use "Open in Drive".') + '</div>';
+    return;
+  }
+  // words to mark: the keywords plus the stems / similar words actually found in this file
+  const words = new Set(splitQuery(readerQuery, 2));
+  if (words.size) {
+    const groups = wordGroups([...words]);
+    for (const c of chunks) for (const g of groups) { const h = matchGroup(c[2], g); if (h) words.add(h.word); }
+  }
+  const marks = [...words];
   let html = head + '<div class="reader">', last = null;
   chunks.forEach((c, n) => {
     if (c[0] && c[0] !== last) html += '<div class="plabel">' + esc(c[0]) + '</div>';
     last = c[0];
-    html += '<section id="c' + n + '" class="psg' + (n === k ? ' hit' : '') + '">' + renderLines(c[1], words) + '</section>';
+    const on = isBM(i, c);
+    html += '<section id="c' + n + '" class="psg' + (n === k ? ' hit' : '') + '">'
+      + '<button class="bm' + (on ? ' on' : '') + '" data-k="' + n + '" title="' + (on ? 'Remove bookmark' : 'Bookmark this section') + '">'
+      + (on ? '★' : '☆') + '</button>' + renderLines(c[1], marks) + '</section>';
   });
   $view.innerHTML = html + '</div>';
   const hit = document.getElementById('c' + k);
@@ -409,10 +550,9 @@ let lastMarks = [];        // words highlighted by the last search (keywords + s
 // best match comes first wherever it was found.
 function showSearch(query) {
   const r = search(query, 60), c = contentSearch(query, 40);
-  const loading = META.shards.length && shardsLoaded < META.shards.length && !shardsFailed;
   if (!r.total && !c.total) {
     lastMarks = [];
-    $view.innerHTML = '<div class="empty">' + (loading ? 'Nothing in the headings yet - still loading file contents…'
+    $view.innerHTML = '<div class="empty">' + (contentPending() ? 'Nothing in the headings yet - still loading file contents…'
       : 'Nothing matches "' + esc(query) + '", including similar words.') + '</div>';
     return;
   }
@@ -423,7 +563,7 @@ function showSearch(query) {
   lastMarks = marks;
   const extra = merged.flatMap(h => h.marks).filter(m => !r.words.some(w => w === m || stem(w) === m));
   let html = '<div class="crumbs">' + r.total + ' heading match' + (r.total === 1 ? '' : 'es') + ' · '
-    + c.total + ' file' + (c.total === 1 ? '' : 's') + ' with it inside' + (loading ? ' (still loading…)' : '')
+    + c.total + ' file' + (c.total === 1 ? '' : 's') + ' with it inside' + (contentPending() ? ' (still loading…)' : '')
     + ' &nbsp;·&nbsp; Enter opens the first result</div>';
   if (extra.length) html += '<div class="note">Also matched similar words: <b>'
     + esc([...new Set(extra)].slice(0, 14).join(', ')) + '</b></div>';
@@ -438,25 +578,50 @@ function showSearch(query) {
   $view.innerHTML = html;
 }
 
-const readerHash = () => /^#r(\d+),(\d+)$/.exec(location.hash);
+// ---- Routing: #f<folder>  #r<file>,<passage>[/<query>]  #b bookmarks  #m<bookmark> ----
+const readerHash = () => /^#r(\d+),(\d+)(?:\/(.*))?$/.exec(location.hash);
+const isPage = () => !!readerHash() || /^#[bm]/.test(location.hash);
+const decodeQ = s => { try { return decodeURIComponent(s || ''); } catch (e) { return ''; } };
 function render() {
   const rd = readerHash();
-  if (rd) return showReader(+rd[1], +rd[2]);
-  const query = $q.value.trim();
+  if (rd) return showReader(+rd[1], +rd[2], decodeQ(rd[3]));
+  if (location.hash === '#b') return showBookmarks();
+  const mb = /^#m(\d+)$/.exec(location.hash);
+  if (mb) return openBM(+mb[1]);
+  const query = curQ();
   if (query) return showSearch(query);
   const m = /^#f(\d+)$/.exec(location.hash), f = m ? +m[1] : -1;
   showFolder(f >= 0 && f < N.length && N[f][2] === 0 ? f : -1);
   window.scrollTo(0, 0);
 }
 
+$view.addEventListener('click', e => {
+  const star = e.target.closest('button.bm');
+  if (star) {
+    const rd = readerHash();
+    if (!rd) return;
+    const on = toggleBM(+rd[1], +star.dataset.k, readerQuery);
+    star.classList.toggle('on', on);
+    star.textContent = on ? '★' : '☆';
+    star.title = on ? 'Remove bookmark' : 'Bookmark this section';
+    return;
+  }
+  const del = e.target.closest('button[data-del]');
+  if (del) { const list = loadBM(); list.splice(+del.dataset.del, 1); saveBM(list); showBookmarks(); return; }
+  if (e.target.closest('#bm-export')) exportBM();
+});
+$view.addEventListener('change', e => {
+  if (e.target.id === 'bm-import' && e.target.files[0]) importBM(e.target.files[0]);
+});
+
 let timer;
-$q.addEventListener('input', () => {      // typing while reading a file returns to the results
-  if (readerHash()) { history.replaceState(null, '', location.pathname + location.search); wasReader = false; }
+$q.addEventListener('input', () => {      // typing on a reader/bookmarks page returns to the results
+  if (isPage()) { history.replaceState(null, '', location.pathname + location.search); wasReader = false; }
   clearTimeout(timer); timer = setTimeout(render, 60);
 });
 $q.addEventListener('keydown', e => {
-  if (e.key === 'Enter') { const a = $view.querySelector('a.row, .row a.name'); if (a && $q.value.trim() && !readerHash()) a.click(); }
-  if (e.key === 'Escape') { $q.value = ''; if (readerHash()) location.hash = ''; else render(); }
+  if (e.key === 'Enter') { const a = $view.querySelector('a.row, .row a.name'); if (a && curQ() && !isPage()) a.click(); }
+  if (e.key === 'Escape') { $q.value = ''; if (isPage()) location.hash = ''; else render(); }
 });
 document.addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== $q) { e.preventDefault(); $q.focus(); $q.select(); } });
 // Opening a passage and coming back keeps the search; browsing folders clears it.
@@ -478,9 +643,9 @@ function showMeta() {
        : 'searching names and inside ' + C.length + ' files')
     + ' · press / to search';
 }
-function onContent() { if ($q.value.trim() || readerHash()) render(); }
+function onContent() { if (curQ() || isPage()) render(); }
 function loadShard(k) {
-  if (k >= META.shards.length) return;
+  if (k >= META.shards.length) { if (!curQ() && !isPage()) render(); return; }   // refresh "Read here" links
   const tag = document.createElement('script');
   tag.src = META.shards[k];
   tag.onload = () => { shardsLoaded++; showMeta(); onContent(); loadShard(k + 1); };
@@ -488,6 +653,7 @@ function loadShard(k) {
   document.head.appendChild(tag);
 }
 showMeta();
+updateBMLink();
 const preset = new URLSearchParams(location.search).get('q');
 if (preset) $q.value = preset;
 render();
