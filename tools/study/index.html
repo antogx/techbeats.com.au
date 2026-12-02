@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Study Materials</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1c2430; --muted:#6b7684; --line:#e3e6eb;
+          --accent:#1a5fd0; --mark:#ffe58a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12161c; --card:#1a2029; --text:#e6eaf0; --muted:#8e99a8; --line:#2a323e;
+            --accent:#6ea8ff; --mark:#6b5a12; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header { position:sticky; top:0; z-index:5; background:var(--bg);
+           border-bottom:1px solid var(--line); padding:14px 16px 12px; }
+  .wrap { max-width:900px; margin:0 auto; }
+  h1 { margin:0 0 10px; font-size:20px; }
+  h1 a { color:inherit; text-decoration:none; }
+  #q { width:100%; padding:12px 14px; font-size:17px; color:var(--text); background:var(--card);
+       border:1px solid var(--line); border-radius:10px; outline:none; }
+  #q:focus { border-color:var(--accent); }
+  .meta { margin-top:6px; font-size:12.5px; color:var(--muted); }
+  main { padding:16px; }
+  .crumbs { font-size:14px; color:var(--muted); margin-bottom:12px; }
+  .crumbs a { color:var(--accent); text-decoration:none; }
+  .crumbs a:hover { text-decoration:underline; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px; }
+  .card, .row { display:flex; align-items:center; gap:10px; background:var(--card); color:var(--text);
+                border:1px solid var(--line); text-decoration:none; }
+  .card { padding:14px; border-radius:10px; font-weight:600; }
+  .list { border-radius:10px; overflow:hidden; border:1px solid var(--line); }
+  .row { padding:10px 14px; border-width:0 0 1px; }
+  .row:last-child { border-bottom:0; }
+  .card:hover, .row:hover, .row.first { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 7%,var(--card)); }
+  .ico { flex:none; width:22px; text-align:center; }
+  .body { flex:1; min-width:0; }
+  .name { overflow-wrap:anywhere; }
+  .folder .name { font-weight:600; }
+  .path { font-size:12.5px; color:var(--muted); overflow-wrap:anywhere; }
+  .count { flex:none; font-size:12.5px; color:var(--muted); font-weight:400; }
+  mark { background:var(--mark); color:inherit; border-radius:2px; padding:0 1px; }
+  .empty { color:var(--muted); padding:24px 4px; }
+  h2 { font-size:14px; color:var(--muted); font-weight:600; margin:18px 2px 8px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1><a href="#">Study Materials</a></h1>
+  <input id="q" type="search" placeholder="Search topics - type keywords separated by spaces" autocomplete="off" autofocus>
+  <div class="meta" id="meta"></div>
+</div></header>
+<main><div class="wrap" id="view"></div></main>
+<script>
+// N[i] = [name, parentIndex (-1 = home), type (0 folder / 1 file), url, filesInside]
+const N = [["Ansible",-1,0,"https://drive.google.com/drive/folders/1CLjQcmZRskNrjG8JFSVy4CsgnxVSlwfa",20],["AWS",-1,0,"https://drive.google.com/drive/folders/1HfXL0PCEluQXft7fuHSFNtF4DWVH9eYM",13],["Centreon",-1,0,"https://drive.google.com/drive/folders/15TjjgnSQD4c3FEcqUIimu7lUx6XMorTC",1],["chef",-1,0,"https://drive.google.com/drive/folders/1A0-Y17MrnzybR-qP1UqFiIf6o_-CaKak",3],["Docker",-1,0,"https://drive.google.com/drive/folders/1sohFVljp8OGP0dTl-z6VjCFoyKG8O62z",2],["English",-1,0,"https://drive.google.com/drive/folders/0BymtnBWYXOlJOXJIcjJwdC0xaFU?resourcekey=0-_rLC4jQ4e1zR9wQiKT0Nbg",18],["Gitlab CICD",-1,0,"https://drive.google.com/drive/folders/1nrDoBc1xypYDot0hcZ8C64RpVuP1_tny",1],["HTML5",-1,0,"https://drive.google.com/drive/folders/1S_nG3iU428bHneHf98mqO7qT1Z2X8_jb",1],["icinga2",-1,0,"https://drive.google.com/drive/folders/1uVAPPr-5-IG5ITGnZ8imEFrpcoSZUh6t",2],["Kubernetes",-1,0,"https://drive.google.com/drive/folders/1mejGmFGN-IRrQICOzlsYOR9juUrIJ7xg",3],["Linux",-1,0,"https://drive.google.com/drive/folders/0BymtnBWYXOlJX0JOUlJwNWR4U00?resourcekey=0-o5AnEhuqIybQr7Vt4h8rIQ",44],["Linux Scenario",-1,0,"https://drive.google.com/drive/folders/19teg2ezvkCkCHuYhRsaHLKoADWtgt4nj",1],["openshift",-1,0,"https://drive.google.com/drive/folders/1aqAHhN1n3n2b0U-Tdk1V6qX9i-SNM62Q",3],["Python",-1,0,"https://drive.google.com/drive/folders/1xZhkMngeP-Nr532ByoRR32wMEbbOQFLL",4],["Satellite",-1,0,"https://drive.google.com/drive/folders/1XZvAZVS-ajFKOrWQvnxzlBV3ud6rCnhS",9],["Shell Scripting",-1,0,"https://drive.google.com/drive/folders/1Cn2FdoV5vRBH54775gI0Vy2OUK5ZVH7O",5],["Splunk",-1,0,"https://drive.google.com/drive/folders/1WW5X3yIhdCBkWurHUknEVdBWKFcCKy6A",1],["Terraform",-1,0,"https://drive.google.com/drive/folders/1gVn1EQw6C5E2gaW3H4TRBtjPS6UUJvmj",4],["Ansible Tower",0,0,"https://drive.google.com/drive/folders/1kYMv89WuK-sm4aeVwnIlLo0vLDynKGO7",4],["EDA",0,0,"https://drive.google.com/drive/folders/172j2o3tV03XMB65fs1TFa8kMiu8o0ytN",2],["Playbooks",0,0,"https://drive.google.com/drive/folders/1zJL1Hy7M7z4M0rSPTsiuSfaA9EZOf26u",2],["1-ansible modules",0,1,"https://docs.google.com/document/d/1_GFbUkIq9M5FQjdnmdI7-SpO3g4KjIWwJjV0Vb_JLts/edit?usp=drivesdk",0],["2-Ansible",0,1,"https://docs.google.com/document/d/1Gu9RnO0tYQjZcpwScHkL7XsH-6NTc6WI88dQCsRCNNQ/edit?usp=drivesdk",0],["3-Ansible Roles",0,1,"https://docs.google.com/document/d/1ZhRCdsnyplBRZQNZ3Vr7QOv2qUczLKBNKkmyegzmBUM/edit?usp=drivesdk",0],["4-Ansible for AWS",0,1,"https://docs.google.com/document/d/1vweA4Jq1XENEBkcT8dCyLHrALXjSRPwXgUukwlpMeTo/edit?usp=drivesdk",0],["Ansible with Docker ",0,1,"https://docs.google.com/document/d/1-4VKMDX57MuM3H8sE1PxH0YZ535JtYQJcLACdBmtgm4/edit?usp=drivesdk",0],["Errors and solutions",0,1,"https://docs.google.com/document/d/1QkY9fa-RiFbLEBQOu0lM3kyYY4tSPmGivJF3YkK_rNU/edit?usp=drivesdk",0],["EX407 Exam Notes",0,1,"https://docs.google.com/document/d/1AWVWNlHh-WLUcB2ldyQ2KRvDKrrZPExNYxyMANuuhDw/edit?usp=drivesdk",0],["FAQ",0,1,"https://docs.google.com/document/d/1zo3JPVMhClz0dV1LFkWuPlJQbep-iP8IR_lErSCQ6ZY/edit?usp=drivesdk",0],["git",0,1,"https://docs.google.com/document/d/1z1_4rcz7AMEUbzsnRvaZUyPu8vzoZoaNZqxIn0G29mY/edit?usp=drivesdk",0],["Learning from Roles",0,1,"https://docs.google.com/document/d/1k3wSgUoAXDZNd3qYpgoQZEkdzsP9atLrM8cLaFifLBk/edit?usp=drivesdk",0],["Notes & References",0,1,"https://docs.google.com/document/d/1ZHwKgtoEVg7A-ZpprX9ePwn4_L9rDDOE646GN9oXJms/edit?usp=drivesdk",0],["Regular Expressions",0,1,"https://docs.google.com/document/d/1TNKFXcQxPoWZiw6AyhmBy4S0CAXj-oZMReS4te6Ypm4/edit?usp=drivesdk",0],["Sample SSL Certs",1,0,"https://drive.google.com/drive/folders/1M904LlbHxoYa58qyO4Sx7ywk6N629eUk",12],["ec2-user-data",1,1,"https://docs.google.com/document/d/1baBPcQbn75PhaZVzLDQMzXlXMrz1QDPntkjAW785Lo4/edit?usp=drivesdk",0],["centreon study",2,1,"https://docs.google.com/document/d/1fp69zMihdNOjVa9U6Bq4t_roIMtVKQ6Hfx9ww4XCDgc/edit?usp=drivesdk",0],["chef",3,1,"https://docs.google.com/document/d/1_qdiaFfNAXZjZcmZUqxZyFcPVBst1udprDYhzgFGprQ/edit?usp=drivesdk",0],["chef doubts",3,1,"https://docs.google.com/document/d/1dKlCIvnx9YSjn_K3slz5F54eheCfUgLv7GGXgVQ0-7s/edit?usp=drivesdk",0],["Chef udemy",3,1,"https://docs.google.com/document/d/1vLo1mf5bGfBe3YL5-NtHuvrVZTJbh-KH4D9WGsFB3vU/edit?usp=drivesdk",0],["Docker-1",4,1,"https://docs.google.com/document/d/1Sk07Hx4gNSC4j3OA9h8Qe0RBgiAz9RFbyFv-ricWdQ4/edit?usp=drivesdk",0],["Updates",4,1,"https://docs.google.com/document/d/1906Ni1aXMZ427fKWQOg6XrBiHPXo_fONQlezvUhKWL8/edit?usp=drivesdk",0],["10 Words a day",5,1,"https://docs.google.com/document/d/1OUf0nvinPKKg1XaXww4ofeUebxSNCsXf4VL0e7J8SLI/edit?usp=drivesdk",0],["Conversational English",5,1,"https://docs.google.com/document/d/1UNYmJdfBXaaIAeb-U0Qt8F3zj_PT2gJLkWMMKUimcPA/edit?usp=drivesdk",0],["Punchs",5,1,"https://docs.google.com/document/d/1faN-gZTjFIdzjz-1BI_ROGbJupL9h-O8FtA5BNLVDc4/edit?usp=drivesdk",0],["Ramesh Voice",5,1,"https://docs.google.com/document/d/1IcF6LTonFeYUCJHJ6-b4-d5mhegOyLqb6MqoofQo8Ww/edit?usp=drivesdk",0],["voca1",5,1,"https://docs.google.com/document/d/1ekvgcv0MtqfgmC0i2l8I74ruBUN4GQKuTNMM3o4ucPI/edit?usp=drivesdk",0],["voca2",5,1,"https://docs.google.com/document/d/1trnY5qWQhqVghDNGJpjv_G355DjML9inooHRk9HcIy0/edit?usp=drivesdk",0],["voca3",5,1,"https://docs.google.com/document/d/1wnf3oc_BBUbHXRYAj1vedW1pUtq2l8BCcOkcc5reocc/edit?usp=drivesdk",0],["voca4",5,1,"https://docs.google.com/document/d/1PQpU-a5HLGNU7LiKcfd_6VLQ45KVmJMnRpIkTu6Jamk/edit?usp=drivesdk",0],["Voca5",5,1,"https://docs.google.com/document/d/1sOflVL7J6NTedHNXdEPREEEaFuy39kW_Yqm9ka_g6gs/edit?usp=drivesdk",0],["voca5",5,1,"https://docs.google.com/document/d/1dUqnmFF9N_j1uP8GB3aB7BRnRH1glVeMJy49dEmHxwM/edit?usp=drivesdk",0],["voca6",5,1,"https://docs.google.com/document/d/1WyBHb59LbZ0ZAArrLyXFdd47rPglM-nYH88cDxuHS5g/edit?usp=drivesdk",0],["voca7",5,1,"https://docs.google.com/document/d/1dIZCJqop_gbVk4VIpwwTDrccbmKKB36c4L2SuWbI1Xc/edit?usp=drivesdk",0],["voca8",5,1,"https://docs.google.com/document/d/18Tm9zOiJDydgWyxnM9FsLApMNpxU7SlRLA38gWg1DTo/edit?usp=drivesdk",0],["voca9",5,1,"https://docs.google.com/document/d/13YI_Skdlza7XrEpsDJljj9zekpTUwvj-84_x1Ka9Vvg/edit?usp=drivesdk",0],["voca10",5,1,"https://docs.google.com/document/d/1KRNuR-LzrP1_OqzSjmJ6H4Q-KB91A8sQyxnZaIr2RxY/edit?usp=drivesdk",0],["voca11",5,1,"https://docs.google.com/document/d/1GzTeq3iVK0xt_z93jRS_zXB-4gpJVDHF4lE96KKSYIw/edit?usp=drivesdk",0],["voca12",5,1,"https://docs.google.com/document/d/1mImU9D3fz_xZACviVcO6SqKwnMEUOgDdtHgekdu6Avw/edit?usp=drivesdk",0],["VocaTemp",5,1,"https://docs.google.com/document/d/10v9kXJBffqWkK6_5WA8uXCgNM6C_idB0im6SgP2Crj4/edit?usp=drivesdk",0],["Gitlab CICD",6,1,"https://docs.google.com/document/d/1E88uJ0mKfiBmmuPOeSG_6S21Is7v11bq2xdukFyDDx0/edit?usp=drivesdk",0],["HTML5",7,1,"https://docs.google.com/document/d/1vsskKjUh35Z5eBqkFWUbFPX95DfuPkfiHCEQtGYLgP8/edit?usp=drivesdk",0],["Icinga2 Study",8,1,"https://docs.google.com/document/d/1zPVedhonPN7lA5WOHTG22UrMCRAQ6wv4GC8ElOWX0bI/edit?usp=drivesdk",0],["icinga2 Tabcorp",8,1,"https://docs.google.com/document/d/1XMCJvyefUlH_MTUUwQ2sAK1U9a2NzaozD3iSBalIxsI/edit?usp=drivesdk",0],["Kubernetes",9,1,"https://docs.google.com/document/d/1hhIp6VsE-2OGr_zMA4U4iIIQOqcY7_rwmpEGsnIkorM/edit?usp=drivesdk",0],["Kubernetes doubts",9,1,"https://docs.google.com/document/d/1UDoujxX05cp35berPsMKuoL4Rh3LMZd9v67MfZuB7iQ/edit?usp=drivesdk",0],["Notes",9,1,"https://docs.google.com/document/d/1kHx-S6a30OqRxzQcEFmxw6SOVFXTiynPDUaCk_HZBQM/edit?usp=drivesdk",0],["LDAP configuration",10,0,"https://drive.google.com/drive/folders/1NjcgYtVGG2CTVnUMBI5NlGlJk74PyyL4",2],["Linux Certificates",10,0,"https://drive.google.com/drive/folders/0BymtnBWYXOlJY01tbk9KTndQYkk?resourcekey=0-5gSei8X7YLV8WtRE4jMAKQ",2],["Red Hat University",10,0,"https://drive.google.com/drive/folders/1W4uCSt1pWDNQv-f1Ee4R-6RZBJ_XMWF1",14],["RHEL7 Exam",10,0,"https://drive.google.com/drive/folders/0BymtnBWYXOlJN0RuYU15M1hoMWs?resourcekey=0-9WOD4ftPb2qRTbFKW60mMg",2],["Ubuntu",10,0,"https://drive.google.com/drive/folders/1vAdYlnNjOTXXYaJKVnbBhsGEulJhvhGt",8],["0-addition",10,1,"https://docs.google.com/document/d/1MLk3InhghuI9WI9iZlGKpqH9WzyAwv_1oooIaKaEONE/edit?usp=drivesdk",0],["1-HA with Pacemaker",10,1,"https://docs.google.com/document/d/1iAbKVubYsIQttYuT6NrPj6u4ILY8LmbrB-GrOp_Kk9o/edit?usp=drivesdk",0],["2-fs",10,1,"https://docs.google.com/document/d/1eJh59w1LiQJWS-gJQb77QUmFagwhzkOdMsjAFpeO1d8/edit?usp=drivesdk",0],["3-networking",10,1,"https://docs.google.com/document/d/13G47IMd9K7OqZ9xfV9rHw6CE6gH30IVkG7YCnJ8P07g/edit?usp=drivesdk",0],["4-kernel - hardening - chrony",10,1,"https://docs.google.com/document/d/1Ves7xHF4DMf7IG-jOtpdEggG49GHcluqloP5DLkKHi4/edit?usp=drivesdk",0],["5-systemd-grub2",10,1,"https://docs.google.com/document/d/1vBjkUOmUzI7SrFvJ9roBKzEKybatwSeZCFhI3lCFX5E/edit?usp=drivesdk",0],["6-monitoring - performance troubleshooting",10,1,"https://docs.google.com/document/d/1uf2CpOv9RhBG-Bx4FKDIcRMsgv_dtp7RvbhrUeLOzCc/edit?usp=drivesdk",0],["7-Network troubleshooting",10,1,"https://docs.google.com/document/d/1Y89Or1zi8H9o8D1LidF3e0nCfNV4aV-jcgYkJ2pRIlY/edit?usp=drivesdk",0],["8-installations - configurations",10,1,"https://docs.google.com/document/d/13Tgu5kjiU4qy4OiEPB34GBDeRDElwPQGY9dDnTd56uk/edit?usp=drivesdk",0],["9-DNS",10,1,"https://docs.google.com/document/d/19ji7VBOBNRlFO6WcG_K-5DmDR4Jz718aYTjZDcTIOJw/edit?usp=drivesdk",0],["10-user - yum",10,1,"https://docs.google.com/document/d/1PGacHmdOrcFWF6tuhTLZNBcyFrx5-uKbftDxSFeEoGI/edit?usp=drivesdk",0],["11-doubts",10,1,"https://docs.google.com/document/d/157OpnzhCDRmGoZvJPzFUvnCwqVXFf1lfs7QMGEnfvMQ/edit?usp=drivesdk",0],["12-selinux",10,1,"https://docs.google.com/document/d/1Nw3ryClwdFa-pk3LYm9TNepz3rLObthNcLo7RXYl68I/edit?usp=drivesdk",0],["Linux in nutshell",10,1,"https://docs.google.com/document/d/1rcaif7dphlEY_qe31LJLbeZNwy14bCvOCZB8jETGd6w/edit?usp=drivesdk",0],["Linux Revision history",10,1,"https://docs.google.com/document/d/10ddo3oEjhBjK-BCw5TwKshaFKq2A2up4RmbG-M71jwI/edit?usp=drivesdk",0],["STUDY LINUX-28092015.xlsx",10,1,"https://docs.google.com/spreadsheets/d/1M_8nre8DB-OXgHTOTfpei_elXc7dudTbfE2iAvrM_ZU/edit?usp=drivesdk",0],["Interview preparations - scenarios",11,1,"https://docs.google.com/document/d/140TNwRmlMmUgvMEx0ZvMxqChkVBn-W6RDCXukAAyOtk/edit?usp=drivesdk",0],["notes",12,1,"https://docs.google.com/document/d/1YLCdo5Pkjm5MKUmxUu91R33ZzpYZI_5A1FKNtahTdw4/edit?usp=drivesdk",0],["openshift",12,1,"https://docs.google.com/document/d/1kzNIe9K1ddhHnbBqVe2SLQMYQdYZIeTbeSjmPyvAG0E/edit?usp=drivesdk",0],["Openshift Daily Exercises",12,1,"https://docs.google.com/document/d/1IFAn9dCVqIKNne8hGc5DLs5gAEaqTk9l1l5C4TdxL4s/edit?usp=drivesdk",0],["Python Modules",13,1,"https://docs.google.com/document/d/1Z2fTjXRDRkJ75j5oG2s9Yym73IE0FHsfT20R3gdEGAA/edit?usp=drivesdk",0],["Python scenarios",13,1,"https://docs.google.com/document/d/1cFvsGlz38L8dueBv-On3eNkPuaPWUKAg8oGqAl3vz-c/edit?usp=drivesdk",0],["Python Study - 0",13,1,"https://docs.google.com/document/d/1oE1BuBHMmkI_EgDhv25zFnFlv3X2YVNlmpHHqNG7vX0/edit?usp=drivesdk",0],["python update required",13,1,"https://docs.google.com/document/d/1gStcbWm_3KT6-xp3ltHC-37I_AkE2r7b0BUUyVecjDU/edit?usp=drivesdk",0],["Notes",14,1,"https://docs.google.com/document/d/1tfaf00P2JSkKoBTSp-pU-CQvIMVGsL2U7BQ0lRzZESc/edit?usp=drivesdk",0],["References",14,1,"https://docs.google.com/document/d/1ors-sxIzgE_waS4qPNQPVCpkypEW8nHn9U_VNEcQR1w/edit?usp=drivesdk",0],["Satellite6.2 configuration in nutshell",14,1,"https://docs.google.com/document/d/1xrpgersDurcgSm9gRbT5aCjH9xHGeAHAcL622qUnZzI/edit?usp=drivesdk",0],["Satellite 6.2",14,1,"https://docs.google.com/document/d/1xskMOHKJI2bA1mcEOVLTUZOANDRHFnYICPLQWedG6pU/edit?usp=drivesdk",0],["Satellite 6.2 LAB",14,1,"https://docs.google.com/document/d/12di2p1cGc9JY6zNqqsC3vrIJ3cz9lU1qFx6By3rX3gU/edit?usp=drivesdk",0],["Satellite 6.2 Screenshots.docx",14,1,"https://docs.google.com/document/d/1unyjzmsLNrjIFicRJijUAwx8t9iQt7xo1wVLW4uFkZg/edit?usp=drivesdk",0],["Satellite Doubts",14,1,"https://docs.google.com/document/d/1XvODiCkxCjxW2BcSDcIJT79kfwRSv38Z_rkRB6fuB9Y/edit?usp=drivesdk",0],["Satellite Interview",14,1,"https://docs.google.com/document/d/1beYGReToZkdvOyE2bCse0oAUbqt5nE7HMO3lNaTG7Hg/edit?usp=drivesdk",0],["subscription-manager_cheatsheet.pdf",14,1,"https://drive.google.com/file/d/1RSoesrHLvV1Wvt6a6XvJxsbEJwvn5Fsi/view?usp=drivesdk",0],["Advanced Bash Scripting",15,1,"https://docs.google.com/document/d/1CN2naYftv9xFHCNOv_08s0hc9cBgR4OTDi_J69CRhIs/edit?usp=drivesdk",0],["Advanced Shell Programing.pdf",15,1,"https://drive.google.com/file/d/1xR5YsPWF8xKvCFlGA3FD1CMNcO-_wrHY/view?usp=drivesdk",0],["Excercises",15,1,"https://docs.google.com/document/d/1t9uVzqhlnc7d01bNaOJvVUZZav1RrdSZ6zyS8BC-Dcg/edit?usp=drivesdk",0],["Shell Scripting Notes",15,1,"https://docs.google.com/document/d/1J_5m_Ouv_r2hek_7o5zBqBoaagI9GK1Y1oxs2iAqX_0/edit?usp=drivesdk",0],["Study Shell Scripting",15,1,"https://docs.google.com/document/d/1d6dCMxR_1DilFhecNsfW6GC6QewtnpRgps5zLtXCn1Q/edit?usp=drivesdk",0],["Splunk Tutorial",16,1,"https://docs.google.com/document/d/1O5BuliVEaY1AOskGjeL9KzHElE39Kd_TUiQKgrrEyos/edit?usp=drivesdk",0],["Terraform exam",17,1,"https://docs.google.com/document/d/1IA7J1rAVwZtjbCTdJSAiThQd5wmbsuCQYGv8rPIOfuM/edit?usp=drivesdk",0],["Terraform issues and solutions",17,1,"https://docs.google.com/document/d/1QTuRKSSzx0wvE54srTFpEhwv4Meblxh-LfGy5D5f2pw/edit?usp=drivesdk",0],["Terraform study",17,1,"https://docs.google.com/document/d/1m6yD6G10_Iyg7y09Z6FrrUojKYWx8eY3XWRBGKnIjp8/edit?usp=drivesdk",0],["terraform to-do",17,1,"https://docs.google.com/document/d/1qgMznjt1FYlCFQh5bJEY30Bns9nZ3APYuT7c_-VGJc8/edit?usp=drivesdk",0],["AAP2 commands and api calls",18,1,"https://docs.google.com/document/d/1dzuAcLQA8KcKtReXwmcENclMJq-3bCwaiINYaU-X4TE/edit?usp=drivesdk",0],["Ansible Tower",18,1,"https://docs.google.com/document/d/11RgLs2ftHj-tTVoWE5vDpGwmrHj4gVM6wYqV_kNHkfw/edit?usp=drivesdk",0],["Ansible tower - issues faced",18,1,"https://docs.google.com/document/d/14SO9_Hzo5lDurKbQdJJulbNqyDFEa6KCzuL_AQbzHr4/edit?usp=drivesdk",0],["Ansible tower interview questions",18,1,"https://docs.google.com/document/d/1OlluLMs0nXM_Z8Rsc4-GtLqlUrkC2wa5b3Qu3qmF24o/edit?usp=drivesdk",0],["eda logs",19,1,"https://docs.google.com/document/d/1U77cOXMyRM1ffXJbnVN9S_TN2ndu8WBM8hUDanBBzs0/edit?usp=drivesdk",0],["EDA notes",19,1,"https://docs.google.com/document/d/1kZe6VBOMYYKGJSQplLhk3GR-V_pgG4zOZXZ05Sj4dZo/edit?usp=drivesdk",0],["User Creation",20,0,"https://drive.google.com/drive/folders/1iec-pPOIvy9U28WbigkaPKwM12o1pRVq",2],["websso cert",33,0,"https://drive.google.com/drive/folders/1Y7mrQ8LtCC5rDWNseGo6e4pgIL13CfGx",7],["api.innovate.commbank.cba.pem",33,1,"https://drive.google.com/file/d/1bkfl8L45cD2L5Z5foVLjhgddDerxKooB/view?usp=drivesdk",0],["api.innovate.commbank.cba.pfx",33,1,"https://drive.google.com/file/d/10AKf5zY3B7MlFjQ5yLxPHmVTDa97QurF/view?usp=drivesdk",0],["certificate.pem",33,1,"https://drive.google.com/file/d/1fFBEmBFk1Z1UjSAnnqG_gQDOZByryjjq/view?usp=drivesdk",0],["CertificateChain.pem",33,1,"https://drive.google.com/file/d/1aciN3AwUJTpVONm6nyYvZIWFs4-DPQ3X/view?usp=drivesdk",0],["PrivateKey.pem",33,1,"https://drive.google.com/file/d/1weBx3bVCBwzNLvjfP4vIqyw-jLxBV2yr/view?usp=drivesdk",0],["ldap.sh-v2.txt",66,1,"https://drive.google.com/file/d/1oh-DOrbzBWr2C8GAD79XpODjzWdYPtv6/view?usp=drivesdk",0],["ldap_SHA2_mig.sh.txt",66,1,"https://drive.google.com/file/d/15hXb8cf0fEcsUPpLN_EKd4hPgDD8CAGa/view?usp=drivesdk",0],["Anto_G_Xavier_RHCE.pdf",67,1,"https://drive.google.com/file/d/0BymtnBWYXOlJMWo2SUZacDg3XzA/view?usp=drivesdk&resourcekey=0-1k_RSVAoiEr2dueQsaWBkg",0],["Anto_G_Xavier_RHCSA.pdf",67,1,"https://drive.google.com/file/d/0BymtnBWYXOlJZC1MeVE1cThhM3c/view?usp=drivesdk&resourcekey=0-Wz5WF859YMmwJ9uVTfQf2A",0],["axavier-DO180-OCP3.9-Introduction to Containers, Kubernetes, and Red Hat OpenShift.pdf",68,1,"https://drive.google.com/file/d/1sj75rGlbFJKxlt_Pi0ETgStv1nW5uk6I/view?usp=drivesdk",0],["axavier-DO280-OCP3.9-Red Hat OpenShift Administration I.pdf",68,1,"https://drive.google.com/file/d/1AwTtx9xtOC9bvv-ob_5WyyhmvAlh-BCd/view?usp=drivesdk",0],["axavier-DO285-OCP3.9-CONTAINERS, KUBERNETES, AND RED HAT OPENSHIFT ADMINISTRATION I.pdf",68,1,"https://drive.google.com/file/d/1wPhmrGEX1H_JCbNsn_u4o_crYhqWwDXs/view?usp=drivesdk",0],["axavier-DO288-OCP3.6-Red Hat OpenShift Development I Containerizing Applications.pdf",68,1,"https://drive.google.com/file/d/1OwltyTufizWX-6wHDebsub8e0eZsFwtC/view?usp=drivesdk",0],["axavier-DO290-OCP3.5-OpenShift Enterprise Development.pdf",68,1,"https://drive.google.com/file/d/1BZWQpm1iAK8mOGoyshG-61DOVwpvN7NI/view?usp=drivesdk",0],["axavier-DO292-RHOAR1.0-Red Hat OpenShift Development II Creating Microservices with Red Hat OpenShift Application Runtimes.pdf",68,1,"https://drive.google.com/file/d/1-bEx5vmNRA316Wla-QaGoWSJQExvunzj/view?usp=drivesdk",0],["axavier-DO380-OCP3.6-Red Hat OpenShift Administration II High Availability.pdf",68,1,"https://drive.google.com/file/d/12idr___0735LdOjB_Coin0TW_9RueP09/view?usp=drivesdk",0],["axavier-RH236-RHGS3.1.2-Red Hat Gluster Storage.pdf",68,1,"https://drive.google.com/file/d/146P0gkjbF0xpMmA-NIa6Q9i-T83VkXk8/view?usp=drivesdk",0],["axavier-RH342-RHEL7.2-Diagnostics and troubleshooting.pdf",68,1,"https://drive.google.com/file/d/1cKW2UyHcSvWpBrzDgKIV4HVAJI9SbkJ-/view?usp=drivesdk",0],["axavier-RH415-RHEL7.5-Security.pdf",68,1,"https://drive.google.com/file/d/1gnmESGB82NcNfyJFY9ihMK-FNBA2JPUa/view?usp=drivesdk",0],["axavier-RH436-RHEL7.1-High Availablity Clustering.pdf",68,1,"https://drive.google.com/file/d/1T9hQHZwq9UVSGQYHZMPqAXDTfKjGhYjA/view?usp=drivesdk",0],["do410-3.3-ansible.pdf",68,1,"https://drive.google.com/file/d/1u6jd7j6_vOijpkEHqbOx1j4MDzS8nsSg/view?usp=drivesdk",0],["rh403-6.2.1-satellite.pdf",68,1,"https://drive.google.com/file/d/1LWzYkFqzXYwao0UxVcR4MZSK50RBeknY/view?usp=drivesdk",0],["rh442-7-Performance Tuning.pdf",68,1,"https://drive.google.com/file/d/1wPR8zAFAbWhReLOJIU9Fo1OGsHkeWSDa/view?usp=drivesdk",0],["RHCE 7.txt",69,1,"https://drive.google.com/file/d/0BymtnBWYXOlJb0JYckU2SllRVGs/view?usp=drivesdk&resourcekey=0-IRj6s8uYQa4TqxbAiGgIzQ",0],["RHCSA 7.txt",69,1,"https://drive.google.com/file/d/0BymtnBWYXOlJYm9UZEo5QXZlZjg/view?usp=drivesdk&resourcekey=0-6DaN60c5l2hbNAJv85ua_Q",0],["1-Ubuntu Basics",70,1,"https://docs.google.com/document/d/1IECUmxJ7UmuCLLwhJOJNJWbdcR86zO7P8MH9jKwXPco/edit?usp=drivesdk",0],["2-RHEL - Ubuntu commands ",70,1,"https://docs.google.com/document/d/10EXATLGzneKhMzMlda-yZB8AxokwYLyFLy637AILWcI/edit?usp=drivesdk",0],["3-Ubuntu Networking",70,1,"https://docs.google.com/document/d/1wO3Oxse20PCKCq2hqtXFbV8NFI0fTaNpX3a9SDzZuWI/edit?usp=drivesdk",0],["4-systemd",70,1,"https://docs.google.com/document/d/10M-5eS41ryaQRveEzS-pDcbouS95HUrtf71fQz9hNGA/edit?usp=drivesdk",0],["5-Package management",70,1,"https://docs.google.com/document/d/1haBLHtrie7GMEAZlbn9HKDlAhk-6VhBeeWCLWqbsdR0/edit?usp=drivesdk",0],["AppArmor",70,1,"https://docs.google.com/document/d/1iMlNMNGchVn7BhDkHMgD9jYRFas_oIhBo1QqgcYqlJ0/edit?usp=drivesdk",0],["Ubuntu Configs",70,1,"https://docs.google.com/document/d/1DTJzmJ91ZfeoOmO5-zCmXC_Q906Dd8Keivxnw1mzBp8/edit?usp=drivesdk",0],["Ubuntu doubts",70,1,"https://docs.google.com/document/d/19yZqE_qqguIXrEPfSwNUv4AuRP3dmORmqQye5VPB3LE/edit?usp=drivesdk",0],["user_creation.yml",120,1,"https://docs.google.com/document/d/1zItQ9aYw3ZwK2Qg6otUO98Ib4c5b0Kv3Vcc0E9BlGMY/edit?usp=drivesdk",0],["users.yml",120,1,"https://docs.google.com/document/d/1zb3PBB2Q4geTS4ePF_IBId6y6D1iDW3-TxYYRxPwv6A/edit?usp=drivesdk",0],["CertChain.pem",121,1,"https://drive.google.com/file/d/1plEP7WEkMBtdlQsux0--L5npGFR8Ia6S/view?usp=drivesdk",0],["Digi_inter.cer",121,1,"https://drive.google.com/file/d/1Y2VXqNrRB6PGW_uWsqToFW9HE6-WptpB/view?usp=drivesdk",0],["Digi_root.cer",121,1,"https://drive.google.com/file/d/1M5fhQfcca9u8iZwtfrdeICAYndJywEyK/view?usp=drivesdk",0],["Mywebsso-prod_EXT.p12",121,1,"https://drive.google.com/file/d/1s01C2iACwSYJghdAKewU1iNK9-rKPuct/view?usp=drivesdk",0],["newfile.crt.pem",121,1,"https://drive.google.com/file/d/1gYGLdQMm2lyl8QRufoRm8pLpSqUeWjkR/view?usp=drivesdk",0],["newfile.key.pem",121,1,"https://drive.google.com/file/d/1Y8UWgr8gV1Uu4NLrGPAf45WfIfaYKaSf/view?usp=drivesdk",0],["PrivateKey.pem",121,1,"https://drive.google.com/file/d/1ecc1SezAuHpyu6u9ZSLuJcd2hPC1GX18/view?usp=drivesdk",0]];
+const META = {"folders":29,"files":135,"updated":"02 Dec 2026 15:47 AEDT"};
+
+const kids = new Map(), depth = [], lname = [], lpath = [];
+N.forEach((n, i) => {
+  const p = n[1];
+  if (!kids.has(p)) kids.set(p, []);
+  kids.get(p).push(i);
+  depth[i] = p < 0 ? 0 : depth[p] + 1;
+  lname[i] = n[0].toLowerCase();
+  lpath[i] = p < 0 ? '' : lpath[p] + ' ' + lname[p];
+});
+
+const isWordStart = (s, at) => at === 0 || !/[a-z0-9]/.test(s[at - 1]);
+
+// Rank: items matching more keywords always beat items matching fewer.
+// Within that: keyword in the heading itself > keyword only in a parent heading,
+// whole phrase > scattered words, start-of-word > mid-word, folders > files.
+function search(query, limit) {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const phrase = words.join(' ');
+  const hits = [];
+  for (let i = 0; i < N.length; i++) {
+    const name = lname[i], path = lpath[i];
+    let matched = 0, score = 0;
+    for (const w of words) {
+      const at = name.indexOf(w);
+      if (at >= 0) {
+        matched++; score += 10;
+        if (isWordStart(name, at)) score += 5;
+        if (at === 0) score += 3;
+      } else if (path.includes(w)) { matched++; score += 3; }
+    }
+    if (!matched) continue;
+    if (words.length > 1 && name.includes(phrase)) score += 20;
+    if (N[i][2] === 0) score += 4;
+    score -= depth[i] * 0.5 + name.length * 0.01;
+    hits.push([matched * 1000 + score, i, matched]);
+  }
+  hits.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  return { words, total: hits.length, top: hits.slice(0, limit) };
+}
+// ---UI---
+const $view = document.getElementById('view'), $q = document.getElementById('q');
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function highlight(text, words) {
+  const low = text.toLowerCase(), marks = new Array(text.length).fill(false);
+  for (const w of words) {
+    let at = low.indexOf(w);
+    while (at >= 0) { for (let k = at; k < at + w.length; k++) marks[k] = true; at = low.indexOf(w, at + 1); }
+  }
+  let out = '', run = '', on = false;
+  for (let k = 0; k <= text.length; k++) {
+    if (k === text.length || marks[k] !== on) {
+      if (run) out += on ? '<mark>' + esc(run) + '</mark>' : esc(run);
+      run = ''; on = !on;
+    }
+    if (k < text.length) run += text[k];
+  }
+  return out;
+}
+
+function ancestors(i) { const a = []; for (let p = N[i][1]; p >= 0; p = N[p][1]) a.unshift(p); return a; }
+const href = i => N[i][2] === 0 ? '#f' + i : esc(N[i][3]);
+const target = i => N[i][2] === 0 ? '' : ' target="_blank" rel="noopener"';
+const count = i => N[i][2] === 0 ? '<span class="count">' + N[i][4] + ' file' + (N[i][4] === 1 ? '' : 's') + '</span>' : '';
+
+function row(i, words, showPath, cls) {
+  const name = words ? highlight(N[i][0], words) : esc(N[i][0]);
+  const path = showPath ? ancestors(i).map(a => N[a][0]).join(' › ') : '';
+  return '<a class="row ' + (N[i][2] === 0 ? 'folder ' : '') + (cls || '') + '" href="' + href(i) + '"' + target(i) + '>'
+    + '<span class="ico">' + (N[i][2] === 0 ? '📁' : '📄') + '</span>'
+    + '<span class="body"><div class="name">' + name + '</div>'
+    + (path ? '<div class="path">' + (words ? highlight(path, words) : esc(path)) + '</div>' : '')
+    + '</span>' + count(i) + '</a>';
+}
+
+function showFolder(f) {
+  const items = kids.get(f) || [];
+  let html = '';
+  if (f >= 0) {
+    html += '<div class="crumbs"><a href="#">Home</a>'
+      + ancestors(f).map(a => ' › <a href="#f' + a + '">' + esc(N[a][0]) + '</a>').join('')
+      + ' › <b>' + esc(N[f][0]) + '</b> &nbsp;·&nbsp; <a href="' + esc(N[f][3]) + '" target="_blank" rel="noopener">open in Drive</a></div>';
+  }
+  if (!items.length) { $view.innerHTML = html + '<div class="empty">This folder is empty.</div>'; return; }
+  if (f < 0) {
+    const folders = items.filter(i => N[i][2] === 0), files = items.filter(i => N[i][2] === 1);
+    html += '<div class="grid">' + folders.map(i =>
+      '<a class="card" href="#f' + i + '"><span class="ico">📁</span><span class="body name">' + esc(N[i][0]) + '</span>' + count(i) + '</a>').join('') + '</div>';
+    if (files.length) html += '<h2>Files</h2><div class="list">' + files.map(i => row(i)).join('') + '</div>';
+  } else {
+    html += '<div class="list">' + items.map(i => row(i)).join('') + '</div>';
+  }
+  $view.innerHTML = html;
+}
+
+function showSearch(query) {
+  const r = search(query, 80);
+  if (!r.total) { $view.innerHTML = '<div class="empty">Nothing matches "' + esc(query) + '".</div>'; return; }
+  const all = r.top.filter(h => h[2] === r.words.length), some = r.top.filter(h => h[2] < r.words.length);
+  let html = '<div class="crumbs">' + r.total + ' match' + (r.total === 1 ? '' : 'es')
+    + (r.total > r.top.length ? ' - showing the best ' + r.top.length : '') + ' &nbsp;·&nbsp; Enter opens the first result</div>';
+  if (all.length) html += '<div class="list">' + all.map((h, k) => row(h[1], r.words, true, k === 0 ? 'first' : '')).join('') + '</div>';
+  if (some.length) html += '<h2>' + (all.length ? 'Partial matches' : 'No heading has every keyword - closest matches')
+    + '</h2><div class="list">' + some.map((h, k) => row(h[1], r.words, true, !all.length && k === 0 ? 'first' : '')).join('') + '</div>';
+  $view.innerHTML = html;
+}
+
+function render() {
+  const query = $q.value.trim();
+  if (query) return showSearch(query);
+  const m = /^#f(\d+)$/.exec(location.hash), f = m ? +m[1] : -1;
+  showFolder(f >= 0 && f < N.length && N[f][2] === 0 ? f : -1);
+  window.scrollTo(0, 0);
+}
+
+let timer;
+$q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(render, 60); });
+$q.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { const a = $view.querySelector('a.row'); if (a && $q.value.trim()) a.click(); }
+  if (e.key === 'Escape') { $q.value = ''; render(); }
+});
+document.addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== $q) { e.preventDefault(); $q.focus(); $q.select(); } });
+window.addEventListener('hashchange', () => { $q.value = ''; render(); });
+document.getElementById('meta').textContent =
+  META.folders + ' folders · ' + META.files + ' files · updated ' + META.updated + ' · press / to search';
+const preset = new URLSearchParams(location.search).get('q');
+if (preset) $q.value = preset;
+render();
+</script>
+</body>
+</html>
